@@ -14,10 +14,10 @@
       "id": "role-animation-studio",
       "name": "角色动画工作台",
       "description": "提供角色形象生成、动作模板与角色动画编辑功能。",
-      "version": "1.0.1",
-      "tag": "role-animation-studio-v1.0.1",
+      "version": "1.0.2",
+      "tag": "role-animation-studio-v1.0.2",
       "manifest": "modules/role-animation-studio/manifest.json",
-      "total_size": 12349533
+      "total_size": 12349385
     }
   ]
 }
