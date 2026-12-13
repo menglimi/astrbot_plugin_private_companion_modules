@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "modules": [
+    {
+      "id": "misans-fonts",
+      "name": "MiSans 字体",
+      "description": "为陪伴小屋界面提供 MiSans 常规与半粗字重。",
+      "version": "1.0.0",
+      "tag": "misans-fonts-v1.0.0",
+      "manifest": "modules/misans-fonts/manifest.json",
+      "total_size": 2512135
+    },
+    {
+      "id": "role-animation-studio",
+      "name": "角色动画工作台",
+      "description": "提供角色形象生成、动作模板与角色动画编辑功能。",
+      "version": "1.0.0",
+      "tag": "role-animation-studio-v1.0.0",
+      "manifest": "modules/role-animation-studio/manifest.json",
+      "total_size": 12349534
+    }
+  ]
+}

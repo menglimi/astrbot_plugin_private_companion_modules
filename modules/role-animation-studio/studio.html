@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>角色动画工作台 · 陪伴小屋</title>
+  <link rel="stylesheet" href="studio/editor.css?v=20261213-4">
+  <link rel="stylesheet" href="studio/library.css?v=20261213-3">
+  <script defer src="studio/vendor/lucide.min.js"></script>
+  <script defer src="studio/pngjs.js"></script>
+  <script defer src="studio/jszip.min.js"></script>
+  <script defer src="studio/assets.js"></script>
+  <script defer src="studio/editor.js?v=20261213-4"></script>
+  <script defer src="studio/sheets.js"></script>
+  <script defer src="studio/tasks.js?v=20261213-4"></script>
+  <script defer src="studio/modules.js"></script>
+  <script defer src="studio/library.js?v=20261213-3"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo"><i data-lucide="house-heart"></i></span>
+      <strong>陪伴小屋</strong><span class="divider"></span><h1>角色动画工作台</h1>
+    </div>
+    <div class="actions">
+      <span id="saved" role="status"></span>
+      <button id="history" title="历史版本"><i data-lucide="history"></i><span>历史版本</span></button>
+      <button id="save" title="保存本地草稿"><i data-lucide="save"></i><span>保存草稿</span></button>
+      <button id="export" class="primary"><i data-lucide="download"></i>导出</button>
+      <button id="leave" class="icon" title="返回小屋" hidden><i data-lucide="x"></i></button>
+    </div>
+  </header>
+  <div class="template-bar" id="template-bar">
+    <div class="line">
+      <label for="templates">模板</label><select id="templates" aria-label="切换模板"></select>
+      <button id="manage"><i data-lucide="library"></i>模板库</button>
+      <small id="coverage" class="coverage" role="status"></small>
+      <button id="fillMissing" class="text" hidden><i data-lucide="list-plus"></i>补齐缺失动作</button>
+      <label class="pick-file" for="importPack"><i data-lucide="package-plus"></i>导入</label>
+      <input type="file" accept=".zip,application/zip" hidden id="importPack">
+    </div>
+    <div class="line" id="resident" hidden>
+      <small id="residentName"></small>
+      <label class="checkbox"><input type="checkbox" role="switch" id="visible">在小屋显示</label>
+      <button class="primary" id="applyRoom"><i data-lucide="house-plus"></i>应用到小屋</button>
+    </div>
+  </div>
+  <main class="layout">
+    <aside class="library">
+      <div class="section-title"><h2>动作库</h2><small id="clipCount"></small></div>
+      <nav id="groups" class="seg">
+        <button data-group="base">基础动作</button>
+        <button data-group="advanced">进阶动作</button>
+      </nav>
+      <div id="clips"></div>
+    </aside>
+
+    <section class="workspace">
+      <div class="section-title">
+        <div class="title-line"><h2 id="current"></h2><small id="duration"></small></div>
+        <div class="toolbar">
+          <button id="guide" class="icon" title="显示锚点" aria-pressed="false"><i data-lucide="scan-line"></i></button>
+          <button id="back" class="icon" title="切换透明底" aria-pressed="false"><i data-lucide="grid-2x2"></i></button>
+          <button id="expand" class="icon" title="放大预览"><i data-lucide="maximize-2"></i></button>
+        </div>
+      </div>
+      <div class="viewer" id="viewer">
+        <div id="stage" class="stage">
+          <div class="shadow"></div>
+          <div class="sprite"><canvas width="256" height="256" id="mainFrame"></canvas><div class="crosshair"></div></div>
+          <span id="anchorText"></span>
+        </div>
+        <div class="transport">
+          <div class="toolbar">
+            <button id="repeat" class="icon" aria-pressed="true" title="循环预览"><i data-lucide="repeat"></i></button>
+            <select id="speed" aria-label="预览速度" title="预览速度"><option>0.5×</option><option selected>1×</option><option>1.5×</option><option>2×</option></select>
+          </div>
+          <div class="playback">
+            <button class="icon" id="prev" title="上一帧"><i data-lucide="skip-back"></i></button>
+            <button class="primary" id="play" title="暂停"><i data-lucide="pause"></i></button>
+            <button class="icon" id="next" title="下一帧"><i data-lucide="skip-forward"></i></button>
+          </div>
+          <output><strong id="counter">01</strong> / 08</output>
+        </div>
+      </div>
+      <section class="timeline">
+        <div class="section-title">
+          <div class="title-line"><h3>动画帧</h3><small id="selected"></small></div>
+          <div class="toolbar">
+            <button class="text" id="all"><i data-lucide="list-checks"></i>全选</button>
+            <button class="text" id="none">清空</button>
+          </div>
+        </div>
+        <div class="tracks" id="frames"></div>
+      </section>
+      <section class="description">
+        <h3><i data-lucide="clapperboard"></i>动作说明</h3>
+        <p id="motion"></p>
+        <div class="details"><span id="anchor"></span><span id="loop"></span><span id="context"></span></div>
+      </section>
+      <div class="bottom-bar">
+        <button id="check"><i data-lucide="scan"></i>检查图集</button>
+        <button id="import" title="导入 4×2 改图，或为单帧导入方图"><i data-lucide="image-up"></i>导入改图</button>
+        <input id="replacement" type="file" accept="image/webp,image/jpeg,image/png" hidden>
+        <a id="sheet" download><i data-lucide="file-image"></i>换角底稿</a>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <div class="section-title">
+        <h2>换角流程</h2>
+        <button id="model" class="text"><i data-lucide="settings-2"></i><span id="modelState">离线模式</span></button>
+      </div>
+      <nav class="swap-flow" aria-label="角色生成步骤">
+        <button class="flow-step" data-flow-step="type" aria-label="第 1 步，选择形象类型">
+          <span class="flow-number">1</span><span class="flow-name">形象类型</span><small id="typeStepState">选择类型</small>
+        </button>
+        <button class="flow-step" data-flow-step="references" aria-label="第 2 步，选择参考图和模型">
+          <span class="flow-number">2</span><span class="flow-name">参考与模型</span><small id="identityStepState">选参考图</small>
+        </button>
+        <button class="flow-step" data-flow-step="template" aria-label="第 3 步，选择模板和动作">
+          <span class="flow-number">3</span><span class="flow-name">模板与动作</span><small id="templateStepState">选模板</small>
+        </button>
+        <button class="flow-step" data-flow-step="review" aria-label="第 4 步，核对并生成">
+          <span class="flow-number">4</span><span class="flow-name">核对生成</span><small id="reviewStepState">待核对</small>
+        </button>
+        <button class="flow-step" data-flow-step="audit" aria-label="第 5 步，检查并审核结果">
+          <span class="flow-number">5</span><span class="flow-name" id="reviewStepName">结果审核</span><small id="auditStepState">待生成</small>
+        </button>
+      </nav>
+      <section class="flow-card type-card" id="roleTypeCard">
+        <div class="flow-card-heading"><h3>1. 选择生成类型</h3></div>
+        <p>先决定角色身份和服装的生成方式，再准备对应参考图。</p>
+        <div class="generation-types" role="group" aria-label="角色生成类型">
+          <button class="generation-type" type="button" data-generation-type="character" aria-pressed="false">
+            <strong>新建角色形象</strong><small>选择身份参考，按模板生成角色动作。</small>
+          </button>
+          <button class="generation-type" type="button" data-generation-type="outfit" aria-pressed="false">
+            <strong>添加服装形象</strong><small>选择服饰参考，为已有角色更新动作。</small>
+          </button>
+        </div>
+      </section>
+      <section class="flow-card identity-card" id="identityCard">
+        <div class="flow-card-heading"><h3>2. 选择参考图</h3><button class="text" id="gallery" hidden><i data-lucide="images"></i>从插件图库选</button></div>
+        <p>上传角色图，或从插件图库选择“星缘”等已有参考图。</p>
+        <div id="identityRefs" class="identity-reference"></div>
+        <small id="identityStatus" class="step-hint" role="status"></small>
+        <details class="role-name"><summary>小屋显示名称</summary><input id="name" maxlength="50" value="薄荷邮差"></details>
+      </section>
+      <section class="flow-card model-card" id="modelCard">
+        <div class="flow-card-heading"><h3>选择插件生图模型</h3><button id="refreshModels" class="icon" title="重新读取插件生图模型"><i data-lucide="refresh-cw"></i></button></div>
+        <select id="imageModel" aria-label="选择插件已注册的动作改图模型"><option value="">正在读取插件生图模型…</option></select>
+        <small id="routeHint" class="step-hint">每组动作提交一次，生成一张含 8 帧的序列图。</small>
+      </section>      <section class="flow-card" id="rangeCard">
+        <div class="flow-card-heading"><h3>生成范围</h3><small id="summary"></small></div>
+        <p>先在顶部选择模板，再在左侧选动作；需要重做局部时，在中间时间轴勾选帧。</p>
+        <select id="scope" aria-label="选择要换角的动作范围">
+          <option value="selection">仅重做已选帧</option><option value="clip">当前动作的 8 帧</option><option value="set">基础或进阶动作组</option><option value="outfit">服装方案命中的动作</option><option value="all">模板中的全部动作</option>
+        </select>
+        <small id="scopeHint" class="step-hint"></small>
+      </section>
+
+      <nav id="tabs">
+        <button data-pane="reference"><i data-lucide="sliders-horizontal"></i>画风与细节</button>
+        <button data-pane="products"><i data-lucide="package-check"></i>已采纳成品 <span id="productCount">0</span></button>
+        <button data-pane="closet"><i data-lucide="shirt"></i>服装方案</button>
+      </nav>
+      <div class="config">
+        <section id="reference">
+          <p class="pane-note">以下是可选的局部参考，不会替代上方的目标角色图，也不会自动进入成品。</p>
+          <div class="label"><h3>姿势与局部细节</h3></div>
+          <div id="identityExtras" class="references"></div>
+          <div class="label"><h3>画风参考</h3><small id="styleCount"></small></div>
+          <div id="styles" class="references"></div>
+          <div class="label"><h3>当前服装</h3><button id="editOutfit" class="text">管理衣柜<i data-lucide="chevron-right"></i></button></div>
+          <button id="outfitPreview"></button>
+        </section>
+        <section id="products" hidden>
+          <div class="label"><h3>当前模板的已采纳成品</h3><small>仅显示审核后写入图集的动作</small></div>
+          <div id="productsList" class="products-list"></div>
+        </section>
+        <section id="closet" hidden>
+          <div class="label"><label for="outfits">服装方案</label><button id="add" class="text"><i data-lucide="plus"></i>新建</button></div>
+          <div class="line"><select id="outfits"></select><button class="icon" title="复制方案" id="clone"><i data-lucide="copy-plus"></i></button><button class="icon" title="删除方案" id="remove"><i data-lucide="trash-2"></i></button></div>
+          <div class="label"><label for="outfitName">方案名称</label><label class="checkbox"><input type="checkbox" id="enabled">启用</label></div>
+          <input id="outfitName" maxlength="50">
+          <div class="label"><h3>整套服装参考</h3></div>
+          <div class="references" id="fullOutfit"></div>
+          <div class="label"><label for="rule">应用范围</label><small id="ruleCount"></small></div>
+          <select id="rule">
+            <option value="all">全部动作</option><option value="base">仅基础动作</option><option value="advanced">仅进阶动作</option>
+            <option value="scene">指定场景</option><option value="clip">指定动作</option>
+          </select>
+          <div id="matches"></div>
+          <div class="label"><label for="priority">同范围优先级</label><small>数值高者优先</small></div>
+          <input id="priority" type="number" min="0" max="99">
+          <div class="label"><h3>服装拆分</h3><button id="mapping" class="text"><i data-lucide="list-checks"></i>查看分配</button></div>
+          <div id="slots"></div>
+        </section>
+        <details class="advanced-settings">
+          <summary>进阶改图选项</summary>
+          <div class="label"><label for="mode">改图方式</label></div>
+          <select id="mode"><option value="按模板替换角色">标准换角</option><option value="修正动作细节">修正动作细节</option><option value="仅替换服装">仅替换服装</option><option value="仅调整画风">仅调整画风</option></select>
+          <div class="label"><label for="instruction">补充要求</label><small>当前动作</small></div>
+          <textarea id="instruction" rows="3" placeholder="例如，调整手腕角度，让挥手更自然"></textarea>
+        </details>
+      </div>
+      <footer class="submit">
+        <div class="line"><small id="queueSummary"></small><button id="queue" class="text"><i data-lucide="layers"></i><span>生成与审核</span></button></div>
+        <button class="primary" id="review"><i data-lucide="sparkles"></i><span id="reviewLabel">核对并开始换角</span></button>
+        <small class="submit-note" id="submitNote">先审核候选帧；确认后再点顶部「应用到小屋」同步角色。</small>
+      </footer>
+    </aside>
+  </main>
+  <dialog id="modal">
+    <header class="section-title"><h2 id="modalTitle"></h2><button class="icon" title="关闭" id="close"><i data-lucide="x"></i></button></header>
+    <div id="modalBody"></div>
+    <footer id="modalActions"></footer>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <noscript>请启用 JavaScript 加载动画。</noscript>
+</body>
+</html>

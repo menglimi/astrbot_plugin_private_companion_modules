@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "id": "role-animation-studio",
+  "name": "角色动画工作台",
+  "description": "提供角色形象生成、动作模板与角色动画编辑功能。",
+  "version": "1.0.0",
+  "files": [
+    {
+      "path": "studio/assets.js",
+      "size": 11010230,
+      "sha256": "1a522d8a1949e9dddc61a7ce15df17b5bb6101efd465837a90dc89b5fa78b347"
+    },
+    {
+      "path": "studio/editor.css",
+      "size": 20626,
+      "sha256": "de313cf29c309259db2708ffb89c0f141129998cf1abdf29baefde016585661b"
+    },
+    {
+      "path": "studio/editor.js",
+      "size": 27640,
+      "sha256": "0ac33836f963526ede7502f3c79083de33efd1d50aeb9d8c36910861f393e153"
+    },
+    {
+      "path": "studio/JSZIP-LICENSE.txt",
+      "size": 33753,
+      "sha256": "566c953c6090b1218ca6217dd7359d45dde46581968586dc607d59a78af6a9c4"
+    },
+    {
+      "path": "studio/jszip.min.js",
+      "size": 97630,
+      "sha256": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e"
+    },
+    {
+      "path": "studio/library.css",
+      "size": 2220,
+      "sha256": "474b56997ff05b0e105ba8190f4265eb4eda50c078858e60f3d75fbf61954fcb"
+    },
+    {
+      "path": "studio/library.js",
+      "size": 18177,
+      "sha256": "93320da254d50f20b83a87eaa2b35b8017bcaeed55f7becc0504d4b8d5d0e064"
+    },
+    {
+      "path": "studio/modules.js",
+      "size": 6219,
+      "sha256": "a4080e50355b7a89b230134a54d9c9635b703d9aab3f3541a5eb3e5ec44d3a45"
+    },
+    {
+      "path": "studio/PNGJS-LICENSE.txt",
+      "size": 1150,
+      "sha256": "be75ef59c5cf59715588a17a82dff7dd3e83c4dba3c458676bb9311e05fbedc5"
+    },
+    {
+      "path": "studio/pngjs.js",
+      "size": 572711,
+      "sha256": "e21b88288e3df098f476bb3c4d1e8900d3780572e1802c8e301e38674d527f51"
+    },
+    {
+      "path": "studio/room.webp",
+      "size": 112480,
+      "sha256": "5c305211ace5d339aa680ddaf792e1f7fd8efad867167395cd193e16d031c7be"
+    },
+    {
+      "path": "studio/sheets.js",
+      "size": 15679,
+      "sha256": "76600fc3fb6286a268fa30138dbf4434ff81eda191b6ddae58ffd8bb31ab6357"
+    },
+    {
+      "path": "studio/tasks.js",
+      "size": 15940,
+      "sha256": "d50345437dc8354b38284f8b787d5e2a60d6c6ef48d915f82a69a5a18457c29b"
+    },
+    {
+      "path": "studio/vendor/LUCIDE-LICENSE.txt",
+      "size": 3208,
+      "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
+    },
+    {
+      "path": "studio/vendor/lucide.min.js",
+      "size": 397450,
+      "sha256": "ab85225ecc1daa2033607856f03dd2dabcbc08e2d260a5b97e17c690aa929766"
+    },
+    {
+      "path": "studio.html",
+      "size": 14421,
+      "sha256": "fe2b4b887a05f7fbf9667abf50de1be46f587c44676cc63aa0af3c064a45ea34"
+    }
+  ],
+  "total_size": 12349534
+}

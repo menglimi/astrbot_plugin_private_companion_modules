@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "misans-fonts",
+  "name": "MiSans 字体",
+  "description": "为陪伴小屋界面提供 MiSans 常规与半粗字重。",
+  "version": "1.0.0",
+  "files": [
+    {
+      "path": "MiSans-Demibold.woff2",
+      "size": 1223324,
+      "sha256": "35937f7301534cd738feeb2d6b57c65d9218eb0b880ef7788ffabc75fdd48f6f"
+    },
+    {
+      "path": "MiSans-license.pdf",
+      "size": 79535,
+      "sha256": "4a93a27cd2bd81b3b5ecfd0a853144a876fa26938a93a68443c67d74172fcb86"
+    },
+    {
+      "path": "MiSans-Regular.woff2",
+      "size": 1209276,
+      "sha256": "1e0c6e22f60bd534cc43d20ad53d66d961c57f54a1b73331e32ae49f2bea373c"
+    }
+  ],
+  "total_size": 2512135
+}
