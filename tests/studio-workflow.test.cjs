@@ -31,3 +31,11 @@ test("user templates use scoped documents", () => {
   assert.ok(LIBRARY.includes('documentValue("template-"+id)'));
   assert.ok(LIBRARY.includes('documentValue("index"'));
 });
+
+test("the summary updates only controls present on the studio page", () => {
+  const editor = fs.readFileSync(path.join(STUDIO, "studio", "editor.js"), "utf8");
+  const summary = editor.slice(editor.indexOf("function updateSummary()"), editor.indexOf("function renderEditor()"));
+  const controls = [...summary.matchAll(/\$\("([^"]+)"\)/g)];
+  assert.ok(controls.length > 0);
+  for (const [, id] of controls) assert.ok(PAGE.includes('id="' + id + '"'), id);
+});

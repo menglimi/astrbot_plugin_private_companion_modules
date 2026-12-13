@@ -395,7 +395,7 @@ async function start() {
     try { storage=await db(); }
     catch { temporary=true; }
     $("reviewStepName").textContent="审核成品";
-    document.querySelector('[data-flow-step="review"]').setAttribute("aria-label","第 4 步，审核并导出");
+    document.querySelector('[data-flow-step="audit"]').setAttribute("aria-label","第 5 步，审核并导出");
     $("submitNote").textContent="审核通过后会写入本地模板，可通过顶部「导出」打包。";
   }
   if (temporary) notify("当前仅保存在本页，关闭前请导出模板");
@@ -407,12 +407,7 @@ async function start() {
     ? document.body.dataset.generationType
     : query.get("flow")==="generate"?query.get("type"):"";
   if (["character","outfit"].includes(requestedType)) {
-    const requestedMode=requestedType==="outfit"?"仅替换服装":"按模板替换角色";
-    if (state.mode!==requestedMode) {
-      state.mode=requestedMode;
-      dirty();
-    }
-    renderEditor();
+    chooseGenerationType(requestedType);
   }
   requestAnimationFrame(tick);
 }

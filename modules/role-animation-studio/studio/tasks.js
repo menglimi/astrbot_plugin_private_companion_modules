@@ -39,8 +39,9 @@ function syncModelPicker() {
   syncGenerationType();
   const select=$("imageModel");
   if (!select) return;
-  const selected=selectedImageModel();
-  select.value=selected?.id || "";
+  const selected=selectedImageModel() || imageModels[0];
+  state.imageModelId=selected?.id || "";
+  select.value=state.imageModelId;
   select.disabled=!imageModels.length || running;
   $("modelState").textContent=selected?.name || (embedded?"无可用改图模型":"离线编辑");
   $("routeHint").textContent=!embedded

@@ -607,18 +607,18 @@ function updateSummary() {
     ? "已选择「"+(state.refs.identity.name || "角色参考图")+"」作为换角目标。"
     : roleSwap?"尚未选择目标图。换角时会沿用当前模板角色。":"尚未添加身份参考。当前模式会沿用动作中的角色。";
   $("identityCard").classList.toggle("is-ready",identityReady);
-  $("identityStepState").textContent=identityReady?"已选参考图":"可沿用底稿";
-  document.querySelector('[data-flow-step="references"]').classList.toggle("is-ready",identityReady);
-  const selectedTemplate=$("templates").selectedOptions?.[0]?.textContent?.trim() || "";
-  $("templateStepState").textContent=selectedTemplate || "选模板";
-  document.querySelector('[data-flow-step="template"]').classList.toggle("is-ready",!!selectedTemplate);
-  $("actionsStepState").textContent=count?list.length+" 组 · "+count+" 帧":"先选帧";
-  $("rangeCard").classList.toggle("is-ready",count>0);
   const model=selectedImageModel();
-  $("modelStepState").textContent=!embedded?"返回小屋":model?"已选模型":"选模型";
+  const outfitMode=state.mode==="仅替换服装";
+  const referenceReady=outfitMode?!!outfit()?.full:identityReady;
+  $("identityStepState").textContent=!referenceReady?(outfitMode?"选服装参考":"选角色参考"):
+    model?"已选图和模型":"选模型";
+  document.querySelector('[data-flow-step="references"]').classList.toggle("is-ready",!!model&&referenceReady);
+  const selectedTemplate=$("templates").selectedOptions?.[0]?.textContent?.trim() || "";
+  $("templateStepState").textContent=count?selectedTemplate || "选模板":"先选帧";
+  document.querySelector('[data-flow-step="template"]').classList.toggle("is-ready",!!selectedTemplate&&count>0);
+  $("rangeCard").classList.toggle("is-ready",count>0);
   $("modelCard").classList.toggle("is-ready",!!model);
   $("modelCard").classList.toggle("needs-setup",embedded&&!model);
-  document.querySelector('[data-flow-step="references"]').classList.toggle("is-ready",!!model||identityReady);
   const queueCount=state.queue.length;
   const readyCount=state.queue.filter(job=>job.status==="ready").length;
   const runningCount=state.queue.filter(job=>job.status==="running").length;
@@ -671,7 +671,7 @@ all("[data-flow-step]").forEach(button=>button.onclick=()=>{
   }
   const referencePane=state.mode==="仅替换服装"?"closet":"reference";
   if (step==="references") changePane(referencePane);
-  const target={type:"roleTypeCard",references:"identityCard",template:"template-bar"}[step];
+  const target={type:"roleTypeCard",references:referencePane==="closet"?"fullOutfit":"identityCard",template:"template-bar"}[step];
   const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.querySelector("#"+target)?.scrollIntoView({behavior:reducedMotion?"auto":"smooth",block:"nearest"});
   const control=step==="references"

@@ -3,7 +3,7 @@
   "id": "role-animation-studio",
   "name": "角色动画工作台",
   "description": "提供角色形象生成、动作模板与角色动画编辑功能。",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "files": [
     {
       "path": "studio/assets.js",
@@ -17,8 +17,8 @@
     },
     {
       "path": "studio/editor.js",
-      "size": 27640,
-      "sha256": "0ac33836f963526ede7502f3c79083de33efd1d50aeb9d8c36910861f393e153"
+      "size": 27596,
+      "sha256": "e3d1d089e6e76b7c6f8ef5b73d0e99d479a32a2946ece84c94b560e89fe4427c"
     },
     {
       "path": "studio/JSZIP-LICENSE.txt",
@@ -37,8 +37,8 @@
     },
     {
       "path": "studio/library.js",
-      "size": 18177,
-      "sha256": "93320da254d50f20b83a87eaa2b35b8017bcaeed55f7becc0504d4b8d5d0e064"
+      "size": 18014,
+      "sha256": "12d17933e87716b69a43630e2c9be962b6318e7a71892a1045ee96f46130d08d"
     },
     {
       "path": "studio/modules.js",
@@ -67,8 +67,8 @@
     },
     {
       "path": "studio/tasks.js",
-      "size": 15940,
-      "sha256": "d50345437dc8354b38284f8b787d5e2a60d6c6ef48d915f82a69a5a18457c29b"
+      "size": 15999,
+      "sha256": "fd6ed730f09aefc6a945b6a5e33b6c48030d039531f4157b8fa48d632986efec"
     },
     {
       "path": "studio/vendor/LUCIDE-LICENSE.txt",
@@ -86,5 +86,5 @@
       "sha256": "fe2b4b887a05f7fbf9667abf50de1be46f587c44676cc63aa0af3c064a45ea34"
     }
   ],
-  "total_size": 12349533
+  "total_size": 12349385
 }
