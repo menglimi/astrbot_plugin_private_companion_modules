@@ -3,12 +3,12 @@
   "id": "role-animation-studio",
   "name": "角色动画工作台",
   "description": "提供角色形象生成、动作模板与角色动画编辑功能。",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "files": [
     {
       "path": "studio/assets.js",
-      "size": 11010230,
-      "sha256": "1a522d8a1949e9dddc61a7ce15df17b5bb6101efd465837a90dc89b5fa78b347"
+      "size": 11010229,
+      "sha256": "dfc01776041b60a3cd91e574f33cb238233050e8bc0e755ec0a0433127082cf4"
     },
     {
       "path": "studio/editor.css",
@@ -86,5 +86,5 @@
       "sha256": "fe2b4b887a05f7fbf9667abf50de1be46f587c44676cc63aa0af3c064a45ea34"
     }
   ],
-  "total_size": 12349534
+  "total_size": 12349533
 }
