@@ -286,15 +286,20 @@ function changePane(name) {
     pressed(button,button.dataset.pane===name);
     $(button.dataset.pane).hidden=button.dataset.pane!==name;
   });
-  document.querySelector(".config").scrollTop=0;
   renderOutfits();
   if (name==="products") renderProducts();
 }
 all("[data-pane]").forEach(button=>button.onclick=()=>changePane(button.dataset.pane));
-$("editOutfit").onclick=$("outfitPreview").onclick=()=>{
-  state.outfit=Math.max(0,winningIndex(active()));
+function openClosetSection(targetId="closet",spotlightUpload=false,syncWinning=false) {
+  if (syncWinning) state.outfit=Math.max(0,winningIndex(active()));
   changePane("closet");
-};
+  const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const target=$(targetId);
+  target?.scrollIntoView({behavior:reducedMotion?"auto":"smooth",block:"start"});
+  if (spotlightUpload) spotlightReference($("fullOutfit")?.querySelector(".upload"));
+}
+$("editOutfit").onclick=$("outfitPreview").onclick=()=>openClosetSection("closet",false,true);
+$("openClosetDetails").onclick=()=>openClosetSection("closet",true,false);
 
 async function readRef(file) {
   const url=URL.createObjectURL(file);
@@ -346,12 +351,54 @@ function upload(label,symbol,value,onChange,fallback="") {
   }
   return node;
 }
-function renderRefs() {
+function isUntouchedDefaultOutfit(entry) {
+  return !!entry && entry.name===defaultOutfit.name && !entry.full &&
+    !Object.values(entry.images || {}).some(Boolean) &&
+    JSON.stringify(entry.slots)===JSON.stringify(defaultOutfit.slots);
+}
+function applyFullOutfitReference(value) {
+  const entry=outfit();
+  if (value && isUntouchedDefaultOutfit(entry)) {
+    const baseName=String(value.name || "").replace(/\.[^.]+$/,"").trim() || "自定义服装";
+    state.outfit=state.outfits.push({
+      name:baseName.slice(0,50),scope:"all",enabled:true,targets:[],
+      priority:10,slots:slotValues([]),images:{},full:value
+    })-1;
+  } else {
+    entry.full=value;
+  }
+  renderOutfits();
+}
+function spotlightReference(label) {
+  if (!label) return;
+  label.classList.remove("is-spotlight");
+  void label.offsetWidth;
+  label.classList.add("is-spotlight");
+  window.setTimeout(()=>label.classList.remove("is-spotlight"),950);
+}
+function renderPrimaryRef() {
+  const outfitMode=state.mode==="仅替换服装";
+  const entry=outfit();
+  $("referenceCardTitle").textContent=outfitMode?"2. 选择服装参考":"2. 选择参考图";
+  $("referenceCardHint").textContent=outfitMode
+    ? "上传整套服装图，或从插件图库挑选已有服饰参考；与下方「服装方案」同步。"
+    : "上传角色图，或从插件图库选择“星缘”等已有参考图。";
+  $("openClosetDetails").hidden=!outfitMode;
+  $("roleNameDetails").hidden=outfitMode;
   $("identityRefs").replaceChildren();
-  $("identityRefs").append(upload("上传角色图","user-round",state.refs.identity,value=>{
-    state.refs.identity=value;
-    renderRefs();
-  }));
+  if (outfitMode) {
+    $("identityRefs").append(upload("整套服装参考","shirt",entry.full,value=>{
+      applyFullOutfitReference(value);
+    }));
+  } else {
+    $("identityRefs").append(upload("上传角色图","user-round",state.refs.identity,value=>{
+      state.refs.identity=value;
+      renderRefs();
+    }));
+  }
+}
+function renderRefs() {
+  renderPrimaryRef();
   $("identityExtras").replaceChildren();
   for (const [key,label,symbol] of [["pose","姿势参考","person-standing"],["detail","细节参考","scan"]]) {
     $("identityExtras").append(upload(label,symbol,state.refs[key],value=>{
@@ -488,8 +535,7 @@ function renderOutfits() {
   }
   $("slots").replaceChildren();
   $("fullOutfit").replaceChildren(upload("整套服装","shirt",entry.full,value=>{
-    entry.full=value;
-    renderOutfits();
+    applyFullOutfitReference(value);
   }));
   for (const slot of slots) {
     const row=document.createElement("div");
@@ -504,6 +550,7 @@ function renderOutfits() {
     }));
     $("slots").append(row);
   }
+  renderPrimaryRef();
   renderAssignment();
 }
 function addOutfit(copy) {
@@ -575,6 +622,12 @@ for (const key of ["name","instruction"]) {
 for (const key of ["mode","scope"]) {
   $(key).onchange=()=>{
     state[key]=$(key).value;
+    if (key==="mode") {
+      syncGenerationType();
+      renderPrimaryRef();
+      if (state.mode==="仅替换服装") changePane("closet");
+      icons();
+    }
     updateSummary();
     dirty();
   };
@@ -603,13 +656,22 @@ function updateSummary() {
   $("scopeHint").textContent=scopeDescriptions[state.scope] || "";
   const identityReady=!!state.refs.identity;
   const roleSwap=state.mode==="按模板替换角色";
-  $("identityStatus").textContent=identityReady
-    ? "已选择「"+(state.refs.identity.name || "角色参考图")+"」作为换角目标。"
-    : roleSwap?"尚未选择目标图。换角时会沿用当前模板角色。":"尚未添加身份参考。当前模式会沿用动作中的角色。";
-  $("identityCard").classList.toggle("is-ready",identityReady);
   const model=selectedImageModel();
   const outfitMode=state.mode==="仅替换服装";
-  const referenceReady=outfitMode?!!outfit()?.full:identityReady;
+  const currentOutfit=outfit();
+  const outfitSlotReady=!!currentOutfit && Object.values(currentOutfit.images || {}).some(Boolean);
+  const outfitReady=!!currentOutfit?.full || outfitSlotReady;
+  const referenceReady=outfitMode?outfitReady:identityReady;
+  $("identityStatus").textContent=outfitMode
+    ? currentOutfit?.full
+      ? "已选择「"+(currentOutfit.full.name || "整套服装参考")+"」作为服装参考（方案："+(currentOutfit.name || "未命名")+"）。"
+      : outfitSlotReady
+        ? "已添加单件服装参考图（方案："+(currentOutfit.name || "未命名")+"）。"
+        : "尚未选择服装参考图。点击上方上传，或点右上角「从插件图库选」。"
+    : identityReady
+      ? "已选择「"+(state.refs.identity.name || "角色参考图")+"」作为换角目标。"
+      : roleSwap?"尚未选择目标图。换角时会沿用当前模板角色。":"尚未添加身份参考。当前模式会沿用动作中的角色。";
+  $("identityCard").classList.toggle("is-ready",referenceReady);
   $("identityStepState").textContent=!referenceReady?(outfitMode?"选服装参考":"选角色参考"):
     model?"已选图和模型":"选模型";
   document.querySelector('[data-flow-step="references"]').classList.toggle("is-ready",!!model&&referenceReady);
@@ -669,15 +731,24 @@ all("[data-flow-step]").forEach(button=>button.onclick=()=>{
     showQueue();
     return;
   }
-  const referencePane=state.mode==="仅替换服装"?"closet":"reference";
-  if (step==="references") changePane(referencePane);
-  const target={type:"roleTypeCard",references:referencePane==="closet"?"fullOutfit":"identityCard",template:"template-bar"}[step];
+  const outfitMode=state.mode==="仅替换服装";
+  const referencePane=outfitMode?"closet":"reference";
+  if (step==="references") {
+    changePane(referencePane);
+    renderPrimaryRef();
+    icons();
+  }
+  const target={type:"roleTypeCard",references:"identityCard",template:"template-bar"}[step];
   const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document.querySelector("#"+target)?.scrollIntoView({behavior:reducedMotion?"auto":"smooth",block:"nearest"});
-  const control=step==="references"
-    ? state.mode==="仅替换服装"?$("fullOutfit").querySelector("input"):$("identityRefs").querySelector("input")
-    : step==="template"?$("templates"):null;
-  control?.focus?.({preventScroll:true});
+  document.querySelector("#"+target)?.scrollIntoView({behavior:reducedMotion?"auto":"smooth",block:"start"});
+  if (step==="references") {
+    const uploadLabel=$("identityRefs")?.querySelector(".upload");
+    spotlightReference(uploadLabel);
+    const control=uploadLabel?.querySelector("input");
+    control?.focus?.({preventScroll:true});
+  } else if (step==="template") {
+    $("templates")?.focus?.({preventScroll:true});
+  }
 });
 let defaultIdentity;
 function db() {

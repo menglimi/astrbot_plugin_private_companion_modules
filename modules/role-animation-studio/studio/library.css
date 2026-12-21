@@ -13,7 +13,10 @@
 #visible:checked {background:var(--accent)}
 #visible:before {content:"";display:block;width:14px;height:14px;margin:3px;background:white;border-radius:50%}
 #visible:checked:before {transform:translateX(14px)}
-.layout {height:calc(100dvh - 126px)}
+body {display:flex; flex-direction:column; min-height:100dvh}
+.topbar,.template-bar {flex:none}
+.layout {flex:1; min-height:0; height:auto}
+@media(min-width:981px){body {height:100dvh; overflow:hidden}}
 .template-row {display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .template-row img {width:58px;height:58px;object-fit:contain}
 .template-row div {flex:1;min-width:112px;overflow-wrap:anywhere}
@@ -24,7 +27,8 @@
 .import-info img {width:88px;height:88px}
 #clips .choice {overflow-wrap:anywhere}
 @media(max-width:980px){
-  .layout {height:auto}
+  body {height:auto; overflow:auto}
+  .layout {flex:none; height:auto}
   .brand strong,.brand .divider,#residentName {display:none}
 }
 @media(max-width:730px){

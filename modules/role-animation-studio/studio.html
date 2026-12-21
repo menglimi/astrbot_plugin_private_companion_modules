@@ -4,17 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>角色动画工作台 · 陪伴小屋</title>
-  <link rel="stylesheet" href="studio/editor.css?v=20261213-4">
-  <link rel="stylesheet" href="studio/library.css?v=20261213-3">
+  <link rel="stylesheet" href="studio/editor.css?v=20261221-1">
+  <link rel="stylesheet" href="studio/library.css?v=20261221-1">
   <script defer src="studio/vendor/lucide.min.js"></script>
   <script defer src="studio/pngjs.js"></script>
   <script defer src="studio/jszip.min.js"></script>
   <script defer src="studio/assets.js"></script>
-  <script defer src="studio/editor.js?v=20261213-4"></script>
+  <script defer src="studio/editor.js?v=20261221-1"></script>
   <script defer src="studio/sheets.js"></script>
-  <script defer src="studio/tasks.js?v=20261213-4"></script>
+  <script defer src="studio/tasks.js?v=20261221-1"></script>
   <script defer src="studio/modules.js"></script>
-  <script defer src="studio/library.js?v=20261213-3"></script>
+  <script defer src="studio/library.js?v=20261221-1"></script>
 </head>
 <body>
   <header class="topbar">
@@ -128,6 +128,7 @@
           <span class="flow-number">5</span><span class="flow-name" id="reviewStepName">结果审核</span><small id="auditStepState">待生成</small>
         </button>
       </nav>
+      <div class="inspector-body" id="inspectorBody">
       <section class="flow-card type-card" id="roleTypeCard">
         <div class="flow-card-heading"><h3>1. 选择生成类型</h3></div>
         <p>先决定角色身份和服装的生成方式，再准备对应参考图。</p>
@@ -141,17 +142,21 @@
         </div>
       </section>
       <section class="flow-card identity-card" id="identityCard">
-        <div class="flow-card-heading"><h3>2. 选择参考图</h3><button class="text" id="gallery" hidden><i data-lucide="images"></i>从插件图库选</button></div>
-        <p>上传角色图，或从插件图库选择“星缘”等已有参考图。</p>
+        <div class="flow-card-heading"><h3 id="referenceCardTitle">2. 选择参考图</h3><button class="text" type="button" id="gallery" hidden><i data-lucide="images"></i>从插件图库选</button></div>
+        <p id="referenceCardHint">上传角色图，或从插件图库选择“星缘”等已有参考图。</p>
         <div id="identityRefs" class="identity-reference"></div>
-        <small id="identityStatus" class="step-hint" role="status"></small>
-        <details class="role-name"><summary>小屋显示名称</summary><input id="name" maxlength="50" value="薄荷邮差"></details>
+        <div class="identity-card-foot">
+          <small id="identityStatus" class="step-hint" role="status"></small>
+          <button class="text" type="button" id="openClosetDetails" hidden>单件拆分与规则<i data-lucide="chevron-right"></i></button>
+        </div>
+        <details class="role-name" id="roleNameDetails"><summary>小屋显示名称</summary><input id="name" maxlength="50" value="薄荷邮差"></details>
       </section>
       <section class="flow-card model-card" id="modelCard">
         <div class="flow-card-heading"><h3>选择插件生图模型</h3><button id="refreshModels" class="icon" title="重新读取插件生图模型"><i data-lucide="refresh-cw"></i></button></div>
         <select id="imageModel" aria-label="选择插件已注册的动作改图模型"><option value="">正在读取插件生图模型…</option></select>
         <small id="routeHint" class="step-hint">每组动作提交一次，生成一张含 8 帧的序列图。</small>
-      </section>      <section class="flow-card" id="rangeCard">
+      </section>
+      <section class="flow-card" id="rangeCard">
         <div class="flow-card-heading"><h3>生成范围</h3><small id="summary"></small></div>
         <p>先在顶部选择模板，再在左侧选动作；需要重做局部时，在中间时间轴勾选帧。</p>
         <select id="scope" aria-label="选择要换角的动作范围">
@@ -184,7 +189,7 @@
           <div class="line"><select id="outfits"></select><button class="icon" title="复制方案" id="clone"><i data-lucide="copy-plus"></i></button><button class="icon" title="删除方案" id="remove"><i data-lucide="trash-2"></i></button></div>
           <div class="label"><label for="outfitName">方案名称</label><label class="checkbox"><input type="checkbox" id="enabled">启用</label></div>
           <input id="outfitName" maxlength="50">
-          <div class="label"><h3>整套服装参考</h3></div>
+          <div class="label"><h3>整套服装参考</h3><button class="text" type="button" id="closetGallery" hidden><i data-lucide="images"></i>从插件图库选</button></div>
           <div class="references" id="fullOutfit"></div>
           <div class="label"><label for="rule">应用范围</label><small id="ruleCount"></small></div>
           <select id="rule">
@@ -204,6 +209,7 @@
           <div class="label"><label for="instruction">补充要求</label><small>当前动作</small></div>
           <textarea id="instruction" rows="3" placeholder="例如，调整手腕角度，让挥手更自然"></textarea>
         </details>
+      </div>
       </div>
       <footer class="submit">
         <div class="line"><small id="queueSummary"></small><button id="queue" class="text"><i data-lucide="layers"></i><span>生成与审核</span></button></div>

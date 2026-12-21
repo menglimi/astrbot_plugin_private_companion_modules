@@ -298,8 +298,10 @@ async function applyResident(enabled=true,replace=true) {
 }
 async function gallery() {
   dialog("从插件图库选择参考","<p>正在获取当前角色的参考图…</p>");
-  const list=await host("references");
+  const rawList=await host("references");
+  const list=Array.isArray(rawList)?rawList:[];
   dialog("从插件图库选择参考",list.length?"<p>选择图片用途后应用到工作台。</p>":"<p>当前角色还没有可用参考图。</p>");
+  const outfitMode=state.mode==="仅替换服装";
   for (const item of list) {
     const row=document.createElement("div");
     row.className="template-row";
@@ -308,7 +310,7 @@ async function gallery() {
     select.setAttribute("aria-label","参考图用途");
     const names={identity:"角色身份",full:"新建整套服装",style:"主画风",pose:"姿态补充",detail:"局部细节"};
     for (const [key,name] of Object.entries(names)) select.append(new Option(name,key));
-    select.value=item.roles?.includes("outfit")?"full":item.roles?.includes("style")?"style":"identity";
+    select.value=outfitMode?"full":item.roles?.includes("outfit")?"full":item.roles?.includes("style")?"style":"identity";
     const use=command("设为目标角色",()=>guard(async()=>{
       const data=await host("reference",{asset_id:item.asset_id});
       const blob=await (await fetch(data)).blob();
@@ -362,6 +364,7 @@ $("visible").onchange=()=>{
   guard(()=>applyResident(enabled,false));
 };
 $("gallery").onclick=()=>guard(gallery);
+$("closetGallery").onclick=()=>guard(gallery);
 $("leave").onclick=leave;
 window.addEventListener("keydown",event=>{
   if (embedded && event.key==="Escape" && !$("modal").open && !document.body.classList.contains("expanded")) {
@@ -387,6 +390,7 @@ async function start() {
     });
     $("leave").hidden=$("resident").hidden=false;
     $("gallery").hidden=!info.gallery;
+    $("closetGallery").hidden=!info.gallery;
     $("submitNote").textContent="先审核候选帧；确认后再点顶部「应用到小屋」同步角色。";
     resident=await documentValue("resident");
     residentStatus();

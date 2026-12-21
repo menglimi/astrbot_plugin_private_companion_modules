@@ -33,7 +33,9 @@ function chooseGenerationType(type) {
   }
   changePane(type==="outfit"?"closet":"reference");
   syncGenerationType();
+  renderPrimaryRef();
   updateSummary();
+  icons();
 }
 function syncModelPicker() {
   syncGenerationType();
@@ -183,9 +185,15 @@ function showTasks(exportOnly=false) {
   }
   const identityNote=state.mode==="按模板替换角色" && !state.refs.identity
     ? '<p class="warning">尚未选择目标角色图。本次会使用动作底稿中的角色作为身份参考。</p>' : "";
+  const missingOutfitRef=state.mode==="仅替换服装" && jobs.some(j=>{
+    const resolved=resolvedOutfit(clipOf(j.id));
+    return resolved && !resolved.full?.src && !Object.values(resolved.images || {}).some(Boolean);
+  });
+  const outfitNote=missingOutfitRef
+    ? '<p class="warning">当前服装方案尚未上传服装参考图，将仅按文字描述换装。如需按图换装，请先在第 2 步上传整套服装参考。</p>' : "";
   dialog(state.mode==="按模板替换角色"?"核对换角任务":"核对生成任务","<p>"+jobs.length+" 组 · "+counts+" 帧 · "+esc(state.mode)+"<br>"+esc(model?.name || "插件生图模型")+
     " · "+jobs.length+" 次请求</p><p>改图模型："+esc(model?.name || "尚未选择")+"。每组动作一次请求，共返回 8 帧候选图。</p>"+
-    identityNote+(issue?'<p class="warning">'+issue+"</p>":"")+rows,actions);
+    identityNote+outfitNote+(issue?'<p class="warning">'+issue+"</p>":"")+rows,actions);
 }
 async function modelInfo() {
   await loadImageModels();

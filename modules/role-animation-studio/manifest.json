@@ -3,7 +3,7 @@
   "id": "role-animation-studio",
   "name": "角色动画工作台",
   "description": "提供角色形象生成、动作模板与角色动画编辑功能。",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "files": [
     {
       "path": "studio/assets.js",
@@ -12,13 +12,13 @@
     },
     {
       "path": "studio/editor.css",
-      "size": 20626,
-      "sha256": "de313cf29c309259db2708ffb89c0f141129998cf1abdf29baefde016585661b"
+      "size": 21604,
+      "sha256": "a5ec0ac481fcbf45af277ee2b00c6545c611512ef75555b12571eb3e09c2a72f"
     },
     {
       "path": "studio/editor.js",
-      "size": 27596,
-      "sha256": "e3d1d089e6e76b7c6f8ef5b73d0e99d479a32a2946ece84c94b560e89fe4427c"
+      "size": 30625,
+      "sha256": "c8f87b00701cab316e879c77ef2a01bca970f4a74f9622147128a554479efc57"
     },
     {
       "path": "studio/JSZIP-LICENSE.txt",
@@ -32,13 +32,13 @@
     },
     {
       "path": "studio/library.css",
-      "size": 2220,
-      "sha256": "474b56997ff05b0e105ba8190f4265eb4eda50c078858e60f3d75fbf61954fcb"
+      "size": 2432,
+      "sha256": "0bf21056537e0a106cba23470ea0fa8c631a91f39b2f78cbdd4f2ef91b6844c5"
     },
     {
       "path": "studio/library.js",
-      "size": 18014,
-      "sha256": "12d17933e87716b69a43630e2c9be962b6318e7a71892a1045ee96f46130d08d"
+      "size": 18226,
+      "sha256": "fd07f7bbbdc71a68293c319ee81c8d9655bedec660be1980a75e257d22387823"
     },
     {
       "path": "studio/modules.js",
@@ -67,8 +67,8 @@
     },
     {
       "path": "studio/tasks.js",
-      "size": 15999,
-      "sha256": "fd6ed730f09aefc6a945b6a5e33b6c48030d039531f4157b8fa48d632986efec"
+      "size": 16489,
+      "sha256": "bbec70ead0a49fe8f0fa14a20ae859c2eac73ab23ee2983bf8a102a964894301"
     },
     {
       "path": "studio/vendor/LUCIDE-LICENSE.txt",
@@ -82,9 +82,9 @@
     },
     {
       "path": "studio.html",
-      "size": 14421,
-      "sha256": "fe2b4b887a05f7fbf9667abf50de1be46f587c44676cc63aa0af3c064a45ea34"
+      "size": 14886,
+      "sha256": "a710460b84d2ff9679e2920633d5ca520d44ea750f7950aad42aade4ab4681de"
     }
   ],
-  "total_size": 12349385
+  "total_size": 12354771
 }
